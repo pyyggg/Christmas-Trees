@@ -3,7 +3,10 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 横竖屏自适应：锁定初始缩放、覆盖刘海安全区，避免微信/抖音 WebView 自行缩放 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="theme-color" content="#050d1a">
     <title>拾光圣诞 · 把回忆藏进一棵星光</title>
     <meta name="description" content="开场点亮圣诞游乐园，再聚成会呼吸的 3D 粒子圣诞树。拉绳召唤圣诞老人送礼，切换花环/爱心/星云形态，调节树身与星云参数，照片做成金边光球。">
     
@@ -64,6 +67,7 @@
                 <button class="upload-btn" id="gesture-toggle" type="button">开启手势</button>
                 <button class="upload-btn" id="gesture-guide" type="button">手势指导</button>
                 <button class="upload-btn" id="settings-toggle" type="button">设置</button>
+                <button class="upload-btn" id="landscape-btn" type="button" aria-pressed="false">⤢ 横屏</button>
             </div>
 
 <!-- 右侧设置面板 -->
@@ -187,6 +191,24 @@
 
 
 <script src="js/08-auto-music.js"></script>
+
+<!-- 横竖屏自适应：方向识别 / 视口重算 / 微信·抖音内置浏览器兼容 -->
+<script src="js/09-orientation-adapter.js"></script>
+<script src="js/11-landscape-button.js"></script>
+
+<!-- 仅当「物理屏幕已横置、但内置浏览器仍锁竖屏」时提示 -->
+<div id="rotate-hint" hidden aria-hidden="true">
+    <div class="rotate-icon">▭</div>
+    <div class="rotate-text">检测到屏幕已横置<br><span>请旋转设备，获得完整横屏体验</span></div>
+    <button id="rotate-hint-close" type="button">继续以竖屏浏览</button>
+</div>
+
+<!-- 点击「横屏」按钮但浏览器不支持自动旋转时的提示 -->
+<div id="landscape-hint" hidden aria-hidden="true">
+    <div class="rotate-icon">▭</div>
+    <div class="rotate-text">请旋转设备至横屏<br><span>当前浏览器不支持自动旋转，手动旋转即可获得完整体验</span></div>
+    <button id="landscape-hint-close" type="button">知道了</button>
+</div>
 
 </body>
 </html>

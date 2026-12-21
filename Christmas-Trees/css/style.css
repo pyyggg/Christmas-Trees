@@ -522,3 +522,139 @@ body.is-mobile .letter-card{ padding:20px 16px 16px; }
 body.is-mobile .rope-anchor{ right:10px; }
 body.is-mobile #webcam-wrapper{ width:96px; height:72px; }
 
+
+/* ==================== 横竖屏自适应 V18 ==================== */
+/* 1) 根容器：用动态视口高度替代固定 100vh，规避微信/抖音工具条导致的高度误判 */
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+body {
+    height: 100vh;
+    height: 100dvh;
+    height: var(--vvh, 100dvh);
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+}
+#canvas-container, #grade-layer {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    height: var(--vvh, 100dvh);
+}
+/* 2) 刘海/安全区：只做内推，不覆盖各尺寸断点已有的偏移量 */
+#brand { padding-top: env(safe-area-inset-top, 0px); padding-left: env(safe-area-inset-left, 0px); }
+.controls-wrapper { padding-right: env(safe-area-inset-right, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.rope-anchor { padding-right: env(safe-area-inset-right, 0px); }
+#bottom-bar { padding-bottom: env(safe-area-inset-bottom, 0px); }
+#quality-badge { margin-right: env(safe-area-inset-right, 0px); margin-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* 3) 横屏：压缩固定偏移、缩小控件，让树体与全部操作区同时可见 */
+@media (orientation: landscape) {
+    #hero-copy { display: none; }
+    #intro-caption { padding-top: 12vh; }
+
+    #brand { top: calc(8px + env(safe-area-inset-top, 0px)); left: calc(12px + env(safe-area-inset-left, 0px)); }
+    .brand-sub { display: none; }
+    .brand-logo { font-size: 12px; }
+
+    .rope-anchor { top: calc(2px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); }
+    .rope-anchor .rope-line { height: 62px; width: 24px; }
+    .rope-anchor .rope-handle { width: 28px; height: 28px; }
+    .rope-anchor .rope-hint { font-size: 8px; }
+
+    .controls-wrapper {
+        top: auto;
+        bottom: calc(48px + env(safe-area-inset-bottom, 0px));
+        right: calc(12px + env(safe-area-inset-right, 0px));
+        gap: 5px;
+    }
+    .btn-group { gap: 5px; }
+    .upload-btn, .top-actions .upload-btn, .small-actions .upload-btn {
+        font-size: 9px; padding: 5px 9px; min-width: 0;
+    }
+    .settings-panel {
+        width: 218px; padding: 10px;
+        max-height: min(42vh, 200px);
+    }
+    .slider-row { margin-bottom: 5px; grid-template-columns: 76px 1fr 30px; }
+    .check-grid { gap: 4px; }
+
+    #bottom-bar { bottom: calc(6px + env(safe-area-inset-bottom, 0px)); gap: 6px; }
+    .bottom-quote { display: none; }
+    .shape-tab { min-width: 56px; padding: 5px 8px; font-size: 9px; gap: 2px; }
+    .shape-tab span { font-size: 13px; }
+
+    #webcam-wrapper {
+        width: 120px; height: 90px;
+        top: auto; right: auto;
+        bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+        left: calc(12px + env(safe-area-inset-left, 0px));
+    }
+    /* 画质角标移到左下（摄像头预览上方），避开右侧设置面板 */
+    #quality-badge {
+        right: auto; left: calc(12px + env(safe-area-inset-left, 0px));
+        bottom: calc(104px + env(safe-area-inset-bottom, 0px)); font-size: 8px;
+    }
+    #gesture-nudge { bottom: calc(52px + env(safe-area-inset-bottom, 0px)); font-size: 10px; padding: 6px 14px; }
+
+    /* 弹层：横屏矮屏内可滚动，不裁切 */
+    #photo-lightbox { padding: 10px; }
+    .lightbox-frame { padding: 12px; }
+    .lightbox-frame img { max-width: 68vw; max-height: calc(var(--vvh, 100vh) * .72); }
+    .corner { width: 44px; height: 44px; }
+    .onboarding-card { max-height: calc(var(--vvh, 100vh) * .92); overflow: auto; padding: 16px 20px; }
+    .onboarding-card h2 { margin-bottom: 12px; font-size: 16px; }
+    .gesture-list { gap: 8px; margin-bottom: 12px; }
+    .gesture-list li { grid-template-columns: 32px 1fr; }
+    .gesture-emoji { font-size: 20px; }
+    #xmas-letter .letter-card { max-height: calc(var(--vvh, 100vh) * .94); padding: 16px 22px 12px; }
+    #xmas-letter .letter-body { min-height: 90px; max-height: calc(var(--vvh, 100vh) * .4); }
+    #xmas-letter .wax { width: 44px; height: 44px; font-size: 18px; margin-bottom: 4px; }
+}
+
+/* 4) 极矮横屏（如 667×375 / 736×414）进一步收敛 */
+@media (orientation: landscape) and (max-height: 400px) {
+    .controls-wrapper { bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
+    .settings-panel { max-height: 38vh; }
+    .shape-tab { min-width: 50px; padding: 4px 6px; }
+    #webcam-wrapper { width: 96px; height: 72px; }
+}
+
+/* 5) 原生容器锁竖屏 / 点击横屏按钮时的提示层（网页无法强制旋转原生 WebView） */
+#rotate-hint, #landscape-hint {
+    position: fixed; inset: 0; z-index: 200;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 16px; padding: 24px; box-sizing: border-box; text-align: center;
+    background: rgba(5,13,26,.94); backdrop-filter: blur(8px);
+    color: #fceea7; font-family: inherit;
+}
+#rotate-hint[hidden], #landscape-hint[hidden] { display: none; }
+body.rotate-hint-visible #rotate-hint:not([hidden]) { display: flex; }
+.rotate-icon { font-size: 54px; line-height: 1; color: #d4af37; animation: rotate-nudge 1.8s ease-in-out infinite; }
+@keyframes rotate-nudge { 0%,100% { transform: rotate(0); } 50% { transform: rotate(90deg); } }
+.rotate-text { font-size: 15px; line-height: 1.9; letter-spacing: 2px; }
+.rotate-text span { font-size: 11px; color: rgba(252,238,167,.6); letter-spacing: 1px; }
+#rotate-hint-close, #landscape-hint-close {
+    margin-top: 6px; padding: 8px 20px; cursor: pointer; font-family: inherit; font-size: 11px;
+    letter-spacing: 2px; color: #fceea7; background: rgba(212,175,55,.14);
+    border: 1px solid rgba(212,175,55,.55);
+}
+@media (prefers-reduced-motion: reduce) { .rotate-icon { animation: none; } }
+
+/* 6) 横屏按钮轻量 toast */
+.orientation-toast {
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    z-index: 210; padding: 10px 20px; border-radius: 999px;
+    background: rgba(10,16,28,.92); border: 1px solid rgba(212,175,55,.45);
+    backdrop-filter: blur(6px); color: #fceea7; font-size: 12px;
+    letter-spacing: 1px; white-space: nowrap; pointer-events: none;
+    transition: opacity .6s ease;
+}
+.orientation-toast.fade { opacity: 0; }
+

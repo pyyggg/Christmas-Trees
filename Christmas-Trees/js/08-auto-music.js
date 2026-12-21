@@ -1,31 +1,84 @@
-
-(function(){
-  if(window.__AUTO_MUSIC__) return;
+/*
+ * 08-auto-music.js —— 自定义背景音乐版
+ * 用 Music/M5000036gJFm3xaFEA.mp3 替换主程序内嵌的 Web Audio 合成旋律。
+ * 不改压缩后的 02-app.js：在 capture 阶段拦截 sound-btn 点击，阻止原 Qg() 合成器启动。
+ */
+(function () {
+  'use strict';
+  if (window.__AUTO_MUSIC__) return;
   window.__AUTO_MUSIC__ = true;
-  var done = false, userStopped = false;
-  // 用户手动关掉音乐后，记住不再自动开
-  var sb = document.getElementById('sound-btn');
-  if(sb){
-    sb.addEventListener('click', function(){
-      // 按钮从开(♫)变关(♪)说明用户主动关掉
-      if(sb.textContent.indexOf('\u266A')>=0 && sb.getAttribute('aria-pressed')==='false') userStopped = true;
-    });
+
+  var SRC = 'Music/M5000036gJFm3xaFEA.mp3';
+  var btn = document.getElementById('sound-btn');
+  if (!btn) return;
+
+  var audio = new Audio();
+  audio.src = SRC;
+  audio.loop = true;
+  audio.preload = 'auto';
+  audio.volume = 0.75;
+  audio.setAttribute('playsinline', '');
+  try { audio.load(); } catch (e) {}
+
+  var playing = false;
+  var userStopped = false;
+  var started = false;
+
+  function setState(on) {
+    playing = on;
+    btn.textContent = on ? '♫ 音乐' : '♪ 音乐';
+    btn.setAttribute('aria-pressed', String(on));
   }
-  function tryAuto(){
-    if(done || userStopped) return;
-    var b = document.getElementById('sound-btn');
-    // 只在尚未开启时自动开
-    if(b && b.getAttribute('aria-pressed')==='false'){
-      b.click();           // 走原有 Qg() 逻辑，保证 UI 状态同步
-      done = true;
-      console.info('[auto-music] 已自动开启圣诞音乐');
-      document.removeEventListener('pointerdown', tryAuto, true);
-      document.removeEventListener('keydown', tryAuto, true);
+
+  function on() {
+    if (playing) return;
+    var p = audio.play();
+    if (p && typeof p.then === 'function') {
+      p.then(function () { setState(true); })
+       .catch(function (err) {
+         console.warn('[custom-music] 播放失败（需用户手势）', err);
+         setState(false);
+       });
+    } else {
+      setState(true);
     }
   }
-  // 首次真实用户交互（点击/触摸/按键）后触发——浏览器要求用户手势才能播放音频
+
+  function off() {
+    audio.pause();
+    setState(false);
+  }
+
+  function toggle() {
+    if (playing) { off(); userStopped = true; }
+    else { on(); userStopped = false; }
+  }
+
+  // 拦截按钮点击：阻止主程序 Qg() 的合成旋律，改为控制 MP3
+  document.addEventListener('click', function (e) {
+    if (!e.target || !e.target.closest || !e.target.closest('#sound-btn')) return;
+    e.stopPropagation();
+    e.preventDefault();
+    toggle();
+  }, true);
+
+  // 首次真实用户交互后自动播放（浏览器要求用户手势）
+  function tryAuto() {
+    if (started || userStopped) return;
+    started = true;
+    on();
+    document.removeEventListener('pointerdown', tryAuto, true);
+    document.removeEventListener('keydown', tryAuto, true);
+  }
   document.addEventListener('pointerdown', tryAuto, true);
   document.addEventListener('keydown', tryAuto, true);
-  // 兜底：若若干秒后无交互，尝试一次（部分浏览器允许）
-  setTimeout(function(){ if(!done && !userStopped) tryAuto(); }, 1500);
+
+  // 暴露给其他模块（自动播放/诊断用）
+  window.__CUSTOM_MUSIC__ = {
+    on: on, off: off, toggle: toggle,
+    isPlaying: function () { return playing; },
+    src: SRC
+  };
+
+  setState(false);
 })();
