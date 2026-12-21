@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<!-- 由「圣诞奇遇-单文件完整版-质感增强V36.html」拆分生成；脚本顺序与原文件一致 -->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>拾光圣诞 · 把回忆藏进一棵星光</title>
+    <meta name="description" content="开场点亮圣诞游乐园，再聚成会呼吸的 3D 粒子圣诞树。拉绳召唤圣诞老人送礼，切换花环/爱心/星云形态，调节树身与星云参数，照片做成金边光球。">
+    
+    
+    
+    <link rel="stylesheet" href="css/style.css">
+    
+<script src="js/00-webgl-guard.js"></script>
+
+</head>
+<body>
+
+    <div id="loader">
+        <div class="spinner"></div>
+        <div class="loader-text">正在点亮星光…</div>
+    </div>
+
+    <div id="canvas-container"></div>
+    <div id="grade-layer" aria-hidden="true"><div class="atmo"></div><div class="vignette"></div><div class="grain"></div></div>
+
+    <div id="intro-caption">
+        <div class="caption-line caption-1">把回忆，</div>
+        <div class="caption-line caption-2">藏进一棵星光。</div>
+    </div>
+
+    <!-- 左上角品牌与中文主文案 -->
+    <div id="brand">
+        <div class="brand-logo">✦ 拾光圣诞</div>
+        <div class="brand-sub">A LITTLE CHRISTMAS MAGIC</div>
+    </div>
+    <div id="hero-copy">
+        <div class="hero-en">CHRISTMAS IN YOUR HANDS</div>
+        <div class="hero-title">把回忆，<br>藏进一棵星光。</div>
+        <div class="hero-desc">深呼吸，让光流动。<br>轻转一手，把那些零散的瞬间都聚拢。</div>
+        <label class="hero-load">
+            ✦ 载入照片
+            <input type="file" id="file-input" multiple accept="image/*">
+        </label>
+        <div class="hero-count" id="photo-count-text">已载入 0 张照片</div>
+        <div id="photo-thumbs" class="photo-thumbs"></div>
+    </div>
+
+    <!-- 拉我送礼：左上角，只要绳子 -->
+    <div class="rope-anchor">
+        <div class="rope-zone" id="rope-zone" role="button" tabindex="0" aria-label="拉动绳子，召唤圣诞老人送礼物">
+            <div class="rope-line" id="rope-line"></div>
+            <div class="rope-handle" id="rope-handle">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2 L14 8 L21 8 L15.5 12 L17.5 19 L12 15 L6.5 19 L8.5 12 L3 8 L10 8 Z" fill="currentColor"/></svg>
+            </div>
+            <div class="rope-hint">拉我送礼 ✦</div>
+        </div>
+    </div>
+
+    <div id="ui-layer">
+        <div class="controls-wrapper">
+            <!-- 顶部按钮组 -->
+            <div class="btn-group top-actions">
+                <button class="upload-btn" id="gesture-toggle" type="button">开启手势</button>
+                <button class="upload-btn" id="gesture-guide" type="button">手势指导</button>
+                <button class="upload-btn" id="settings-toggle" type="button">设置</button>
+            </div>
+
+<!-- 右侧设置面板 -->
+            <div id="settings-panel" class="settings-panel">
+                <div class="panel-title">设置 · 实时调节</div>
+
+                <label class="slider-row"><span>实时镜头大小</span><input type="range" id="s-realtimeSize" min="50" max="200" value="133"><em>133%</em></label>
+                <label class="slider-row"><span>光效位置</span><input type="range" id="s-lightPos" min="0" max="100" value="50"><em>中</em></label>
+                <label class="slider-row"><span>照片球数量</span><input type="range" id="s-photoOrbs" min="0" max="100" value="100"><em>100%</em></label>
+                <label class="slider-row"><span>挂饰数量</span><input type="range" id="s-ornaments" min="0" max="100" value="100"><em>21 串</em></label>
+                <label class="slider-row"><span>树身绿色</span><input type="range" id="s-treeGreen" min="0" max="100" value="12"><em>12%</em></label>
+                <label class="slider-row"><span>树身亮度</span><input type="range" id="s-treeBrightness" min="0" max="100" value="45"><em>45%</em></label>
+                <label class="slider-row"><span>星云亮度</span><input type="range" id="s-nebulaBrightness" min="0" max="100" value="100"><em>100%</em></label>
+                <label class="slider-row"><span>柔光光晕</span><input type="range" id="s-softGlow" min="0" max="100" value="45"><em>45%</em></label>
+                <label class="slider-row"><span>星云闪烁</span><input type="range" id="s-nebulaTwinkle" min="0" max="100" value="100"><em>100%</em></label>
+
+                <div class="panel-subtitle">场景细节</div>
+                <div class="check-grid">
+                    <label><input type="checkbox" id="s-reflection" checked> 树下倒影</label>
+                    <label><input type="checkbox" id="s-crystal" checked> 枝头水晶</label>
+                    <label><input type="checkbox" id="s-branchLight" checked> 照片枝光</label>
+                    <label><input type="checkbox" id="s-themeCircle"> 星圆汇聚</label>
+                    <label><input type="checkbox" id="s-showCam"> 摄像头预览</label>
+                </div>
+                <button class="reset-btn" id="reset-settings" type="button">恢复默认</button>
+                <div class="panel-foot">鼠标与键盘：拖拽旋转 · 滚轮缩放 · T 树 · S 散 · C 换主题</div>
+            </div>
+
+            <div class="btn-group small-actions">
+                <button class="upload-btn" id="sound-btn" type="button" aria-pressed="false">♪ 音乐</button>
+                <button class="upload-btn" id="theme-btn" type="button">✦ 香槟金</button>
+                <button class="upload-btn" id="save-btn" type="button">保存图片</button>
+                <button class="upload-btn" id="help-btn" type="button">玩法</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部形态切换栏 + 文案 -->
+    <div id="bottom-bar">
+        <div class="bottom-quote">THE CHRISTMAS TREE · 让美好，慢慢聚拢</div>
+        <div class="shape-tabs">
+            <button class="shape-tab active" data-shape="TREE" type="button"><span>❄</span>圣诞树</button>
+            <button class="shape-tab" data-shape="SCATTER" type="button"><span>✧</span>星光</button>
+            <button class="shape-tab" data-shape="WREATH" type="button"><span>❉</span>花环</button>
+            <button class="shape-tab" data-shape="HEART" type="button"><span>♡</span>爱心</button>
+        </div>
+    </div>
+
+    <!-- 玩法说明 -->
+    <div id="onboarding" hidden>
+        <div class="onboarding-card">
+            <h2>拾光圣诞 · 玩法</h2>
+            <ul class="gesture-list">
+                <li><span class="gesture-emoji">🎀</span><strong>拉右上角绳子</strong><span>圣诞老人坐驯鹿雪橇飞过，撒下礼物</span></li>
+                <li><span class="gesture-emoji">✊</span><strong>握拳</strong><span>粒子聚合成圣诞树</span></li>
+                <li><span class="gesture-emoji">🖐️</span><strong>张开手掌</strong><span>炸裂成星云，左右移动手掌转动视角</span></li>
+                <li><span class="gesture-emoji">🤏</span><strong>捏合手指</strong><span>按顺序翻看一张照片放大到眼前</span></li>
+                <li><span class="gesture-emoji">❉</span><strong>底部形态栏</strong><span>切换圣诞树 / 星光 / 花环 / 爱心</span></li>
+            </ul>
+            <p class="onboarding-note">没有摄像头也能玩：拖拽旋转、滚轮缩放，<kbd>T</kbd>/<kbd>S</kbd> 切形态，<kbd>C</kbd> 换主题，<kbd>G</kbd> 送礼。</p>
+            <button class="upload-btn onboarding-start" id="onboarding-close" type="button">开始</button>
+        </div>
+    </div>
+
+    <!-- 点击照片放大的华丽相框（对照视频） -->
+    <div id="photo-lightbox" hidden>
+        <div class="lightbox-inner">
+            <div class="lightbox-frame">
+                <svg class="corner corner-tl" viewBox="0 0 100 100"><path d="M5 60 C15 30 35 12 62 6" stroke="#1f5a2a" stroke-width="7" fill="none"/><path d="M8 66 C22 40 40 26 66 18" stroke="#2e7a38" stroke-width="4" fill="none"/><circle cx="20" cy="34" r="6" fill="#d4242c"/><circle cx="40" cy="18" r="4.5" fill="#e8363f"/></svg>
+                <svg class="corner corner-tr" viewBox="0 0 100 100"><path d="M95 60 C85 30 65 12 38 6" stroke="#1f5a2a" stroke-width="7" fill="none"/><path d="M92 66 C78 40 60 26 34 18" stroke="#2e7a38" stroke-width="4" fill="none"/><circle cx="80" cy="34" r="6" fill="#d4242c"/><circle cx="60" cy="18" r="4.5" fill="#e8363f"/></svg>
+                <svg class="corner corner-bl" viewBox="0 0 100 100"><path d="M5 40 C15 70 35 88 62 94" stroke="#1f5a2a" stroke-width="7" fill="none"/><path d="M8 34 C22 60 40 74 66 82" stroke="#2e7a38" stroke-width="4" fill="none"/><circle cx="20" cy="66" r="6" fill="#d4242c"/><circle cx="40" cy="82" r="4.5" fill="#e8363f"/></svg>
+                <svg class="corner corner-br" viewBox="0 0 100 100"><path d="M95 40 C85 70 65 88 38 94" stroke="#1f5a2a" stroke-width="7" fill="none"/><path d="M92 34 C78 60 60 74 34 82" stroke="#2e7a38" stroke-width="4" fill="none"/><circle cx="80" cy="66" r="6" fill="#d4242c"/><circle cx="60" cy="82" r="4.5" fill="#e8363f"/></svg>
+                <img id="lightbox-img" alt="照片">
+                <div class="lightbox-caption">✦ MERRY CHRISTMAS ✦</div>
+            </div>
+            <div class="lightbox-hint">点击任意处关闭</div>
+        </div>
+    </div>
+
+    <div id="webcam-wrapper">
+        <video id="webcam" autoplay playsinline muted></video>
+        <div id="debug-info">—</div>
+        <div id="status-info">Initializing…</div>
+    </div>
+
+    <script src="js/01-mediapipe-data.js"></script><script src="js/02-app.js"></script>
+
+<script src="js/03-color-grade.js"></script>
+
+
+<!-- 圣诞信 V12 -->
+<div id="xmas-letter" hidden aria-live="polite">
+    <div class="letter-card" role="dialog" aria-label="圣诞老人的信">
+        <button class="letter-close" id="letter-close" aria-label="关闭">×</button>
+        <svg class="corner c-tl" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 V96 M12 28 L88 72 M12 72 L88 28 M40 12 L50 26 L60 12 M40 88 L50 74 L60 88" stroke="currentColor" stroke-width="3" fill="none"/></svg>
+        <svg class="corner c-tr" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 V96 M12 28 L88 72 M12 72 L88 28 M40 12 L50 26 L60 12 M40 88 L50 74 L60 88" stroke="currentColor" stroke-width="3" fill="none"/></svg>
+        <svg class="corner c-bl" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 V96 M12 28 L88 72 M12 72 L88 28 M40 12 L50 26 L60 12 M40 88 L50 74 L60 88" stroke="currentColor" stroke-width="3" fill="none"/></svg>
+        <svg class="corner c-br" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 V96 M12 28 L88 72 M12 72 L88 28 M40 12 L50 26 L60 12 M40 88 L50 74 L60 88" stroke="currentColor" stroke-width="3" fill="none"/></svg>
+        <svg class="pine" viewBox="0 0 150 34" aria-hidden="true"><path d="M75 32 Q75 14 75 4" stroke="#5b3a1e" stroke-width="1.4" fill="none"/><path d="M75 26 Q58 20 46 10 M75 22 Q60 12 54 4 M75 30 Q90 22 104 12 M75 24 Q92 14 98 6" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="46" cy="10" r="3" fill="#c22"/><circle cx="104" cy="12" r="3" fill="#c22"/><circle cx="54" cy="4" r="2.4" fill="#d33"/></svg>        <div class="wax">✦</div>
+        <div class="letter-title"><span class="orn">❉</span> Merry Christmas <span class="orn">❉</span></div>
+        <div class="letter-sub">一封来自北极的信 · FOR YOU</div>
+        <div class="divider"></div>
+        <div class="letter-body" id="letter-body" spellcheck="false"></div>
+        <div class="letter-actions">
+            <button class="lbtn primary" id="letter-edit" type="button">✎ 修改内容</button>
+            <button class="lbtn" id="letter-reset" type="button">恢复默认</button>
+        </div>
+        <div class="date-stamp">DEC · XXIV · MMXXVI</div><div class="stamp">MERRY<br>CHRISTMAS<br>✦</div>        <div class="letter-hint">内容自动保存在本机 · 按 L 可随时打开</div>
+    </div>
+</div>
+<script src="js/04-letter.js"></script>
+
+
+<script src="js/05-quality.js"></script>
+
+
+<script src="js/06-webcam-toggle.js"></script>
+
+
+<script src="js/07-lzma-worker.js"></script>
+
+
+<script src="js/08-auto-music.js"></script>
+
+</body>
+</html>
