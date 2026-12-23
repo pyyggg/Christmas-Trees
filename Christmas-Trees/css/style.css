@@ -658,3 +658,19 @@ body.rotate-hint-visible #rotate-hint:not([hidden]) { display: flex; }
 }
 .orientation-toast.fade { opacity: 0; }
 
+/* 7) 手势 / 摄像头状态提示（独立于会被隐藏的摄像头预览框） */
+#gesture-status-toast {
+    position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top, 0px));
+    transform: translateX(-50%); z-index: 150;
+    max-width: min(86vw, 520px); padding: 10px 18px; box-sizing: border-box;
+    background: rgba(10,16,28,.94); border: 1px solid rgba(212,175,55,.5);
+    border-radius: 999px; backdrop-filter: blur(8px);
+    color: #fceea7; font-size: 12px; line-height: 1.5; letter-spacing: 1px;
+    text-align: center; pointer-events: none; opacity: 0;
+    transition: opacity .25s ease, transform .25s ease;
+}
+#gesture-status-toast.show { opacity: 1; transform: translateX(-50%) translateY(2px); }
+@media (max-width: 640px) {
+    #gesture-status-toast { font-size: 11px; padding: 8px 14px; max-width: 90vw; }
+}
+
