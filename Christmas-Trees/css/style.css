@@ -674,3 +674,71 @@ body.rotate-hint-visible #rotate-hint:not([hidden]) { display: flex; }
     #gesture-status-toast { font-size: 11px; padding: 8px 14px; max-width: 90vw; }
 }
 
+/* ============ 圣诞信 · 手机端自适应 V18 ============ */
+/* 修复：封蜡/雪花/邮戳固定尺寸在窄屏过大、底部日期戳与提示文字重叠、未用动态视口高度 */
+#xmas-letter{ padding: 12px; }
+#xmas-letter .letter-card{
+    width: min(470px, 92vw);
+    max-height: calc(var(--vvh, 100dvh) * .92);
+    -webkit-overflow-scrolling: touch;
+}
+
+/* 窄屏手机（竖屏）：整体等比缩小装饰与字号，去掉倾斜避免裁切，隐藏会重叠的角标 */
+@media (max-width: 640px) {
+    #xmas-letter{ padding: 10px; }
+    #xmas-letter .letter-card{
+        width: 94vw;
+        max-height: calc(var(--vvh, 100dvh) * .94);
+        padding: 22px 16px 16px;
+        transform: translateY(16px) scale(.96);
+    }
+    #xmas-letter.open .letter-card{ transform: none; }
+    #xmas-letter .wax{ width: 46px; height: 46px; font-size: 19px; margin-bottom: 6px; }
+    #xmas-letter .pine{ width: 108px; height: 25px; top: 12px; }
+    #xmas-letter .letter-title{ font-size: clamp(16px, 5vw, 20px); letter-spacing: 2px; }
+    #xmas-letter .letter-sub{ font-size: 9px; letter-spacing: 2px; margin-bottom: 10px; }
+    #xmas-letter .divider{ margin: 4px 0 10px; }
+    #xmas-letter .corner{ width: 36px; height: 36px; }
+    #xmas-letter .c-tl{ top: 6px; left: 6px; }
+    #xmas-letter .c-tr{ top: 6px; right: 6px; }
+    #xmas-letter .c-bl{ bottom: 6px; left: 6px; }
+    #xmas-letter .c-br{ bottom: 6px; right: 6px; }
+    #xmas-letter .letter-body{
+        min-height: 0; max-height: calc(var(--vvh, 100dvh) * .48);
+        font-size: clamp(11px, 3.3vw, 13px); line-height: 1.8;
+        padding: 10px 10px 10px 12px;
+    }
+    #xmas-letter .letter-actions{ margin-top: 12px; gap: 8px; }
+    #xmas-letter .lbtn{ font-size: 11px; padding: 7px 12px; }
+    #xmas-letter .letter-close{ top: 8px; right: 8px; width: 26px; height: 26px; font-size: 18px; }
+    /* 日期戳 / 邮戳在窄屏会与提示文字、按钮重叠，隐藏以保证版面干净 */
+    #xmas-letter .date-stamp, #xmas-letter .stamp{ display: none; }
+    #xmas-letter .letter-hint{ margin-top: 10px; font-size: 8px; letter-spacing: .5px; }
+}
+
+/* 横屏矮屏手机：进一步压缩垂直占位，保证整封信可见或内部滚动 */
+@media (orientation: landscape) and (max-height: 520px) {
+    #xmas-letter{ padding: 8px; }
+    #xmas-letter .letter-card{
+        width: min(520px, 90vw);
+        max-height: calc(var(--vvh, 100dvh) * .96);
+        padding: 12px 20px 10px;
+        transform: none;
+    }
+    #xmas-letter.open .letter-card{ transform: none; }
+    #xmas-letter .wax{ width: 34px; height: 34px; font-size: 14px; margin-bottom: 2px; }
+    #xmas-letter .pine{ display: none; }
+    #xmas-letter .letter-title{ font-size: 16px; margin: 0; }
+    #xmas-letter .letter-sub{ font-size: 8px; margin-bottom: 6px; }
+    #xmas-letter .divider{ margin: 2px 0 8px; }
+    #xmas-letter .corner{ width: 28px; height: 28px; }
+    #xmas-letter .letter-body{
+        min-height: 0; max-height: calc(var(--vvh, 100dvh) * .55);
+        font-size: 11px; line-height: 1.6; padding: 8px 10px;
+    }
+    #xmas-letter .letter-actions{ margin-top: 8px; }
+    #xmas-letter .lbtn{ font-size: 10px; padding: 5px 12px; }
+    #xmas-letter .date-stamp, #xmas-letter .stamp{ display: none; }
+    #xmas-letter .letter-hint{ margin-top: 6px; font-size: 8px; }
+}
+
