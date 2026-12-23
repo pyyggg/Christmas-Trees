@@ -53,6 +53,26 @@
       window.__photoCursor = 0;
       window.__pinchHeld = false;
       window.__gestureModeLock = 0;
+    },
+    // 一键自检：在浏览器控制台执行 __GESTURE_RULES__.diagnose() 并把结果发我
+    diagnose: function () {
+      var mp = window.__MEDIAPIPE_INLINE__;
+      var info = {
+        version: '2026-12-23',
+        protocol: location.protocol,
+        hostname: location.hostname,
+        secureContext: window.isSecureContext,
+        hasMediaDevices: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
+        hasModelData: !!(mp && mp.blob && mp.blob.length > 1000),
+        modelBlobLen: mp && mp.blob ? mp.blob.length : 0,
+        hasWorker: typeof Worker !== 'undefined',
+        hasDecompressionStream: typeof DecompressionStream !== 'undefined',
+        inFullscreen: !!(document.fullscreenElement || document.webkitFullscreenElement),
+        mpPartsReady: !!window.__mpParts,
+        lastToast: toast ? toast.textContent : ''
+      };
+      console.info('[gesture-diagnose]', JSON.stringify(info, null, 2));
+      return info;
     }
   };
 })();

@@ -66,9 +66,26 @@
     return Promise.reject(new Error('orientation lock unsupported'));
   }
 
+  function isMobileTouch() {
+    var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    var touch = 'ontouchstart' in window || (navigator.maxTouchPoints || 0) > 0;
+    return !!(coarse || touch) && Math.min(window.innerWidth, window.innerHeight) < 900;
+  }
+
   btn.addEventListener('click', function () {
     pendingTarget = isLandscape() ? 'portrait' : 'landscape';
+    var mobile = isMobileTouch();
 
+    // 桌面浏览器：本就是横向宽屏，只需切换全屏，不弹「旋转设备」遮罩
+    if (!mobile) {
+      requestFull()
+        .then(function () { hideHint(); toast('已切换全屏 · 横屏布局已适配'); })
+        .catch(function () { hideHint(); toast('浏览器不支持全屏，可直接拖拽边缘调整窗口'); });
+      pendingTarget = null;
+      return;
+    }
+
+    // 移动触屏：尝试全屏 + 锁方向；微信/抖音普遍不支持自动旋转，提示手动旋转
     requestFull()
       .then(function () { return lockOrientation(pendingTarget); })
       .then(function () {
@@ -77,7 +94,6 @@
         pendingTarget = null;
       })
       .catch(function () {
-        // 微信 / 抖音内置浏览器普遍不支持自动旋转：提示手动旋转
         showHint();
         toast('请手动旋转设备到' + (pendingTarget === 'landscape' ? '横屏' : '竖屏'));
       });
